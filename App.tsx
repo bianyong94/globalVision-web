@@ -13,6 +13,7 @@ const Home = lazy(() => import("./pages/Home"))
 const Explore = lazy(() => import("./pages/Explore"))
 const Search = lazy(() => import("./pages/Search"))
 const Detail = lazy(() => import("./pages/Detail"))
+const TVConfirm = lazy(() => import("./pages/TVConfirm"))
 const Profile = lazy(() => import("./pages/Profile"))
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"))
 
@@ -71,6 +72,11 @@ const KeepAliveLayout = () => {
   )
 }
 
+function InstallPrompt() {
+  const { pathname } = useLocation()
+  return pathname === "/tv/confirm" ? null : <InstallPwaPrompt />
+}
+
 const App = () => {
   return (
     <>
@@ -92,8 +98,9 @@ const App = () => {
         fallback={<div className="min-h-screen bg-[#08090f]" aria-hidden="true" />}
       >
         <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-          <InstallPwaPrompt />
+          <InstallPrompt />
           <Routes>
+            <Route path="/tv/confirm" element={<TVConfirm />} />
             <Route path="/search" element={<Search />} />
             <Route path="/detail/:id" element={<Detail />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />

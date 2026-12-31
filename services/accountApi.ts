@@ -327,3 +327,22 @@ export const getAccountErrorMessage = (error: unknown) => {
   if (error.status === 429) return "尝试次数过多，请稍后再试"
   return "账号服务暂时不可用，请稍后再试"
 }
+
+export interface TVChallenge {
+  userCode: string
+  deviceName: string
+  expiresIn: number
+}
+
+export const inspectTV = (userCode: string, signal: AbortSignal) =>
+  authorizedRequest<TVChallenge>("/auth/tv/inspect", {
+    method: "POST",
+    body: JSON.stringify({ userCode }),
+    signal,
+  })
+
+export const confirmTV = (userCode: string, decision: "approve" | "deny") =>
+  authorizedRequest<{ status: "approved" | "denied" }>("/auth/tv/confirm", {
+    method: "POST",
+    body: JSON.stringify({ userCode, decision }),
+  })

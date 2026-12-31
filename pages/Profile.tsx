@@ -62,7 +62,7 @@ const normalizePhone = (value: string) => {
   return normalized
 }
 
-const Profile = () => {
+const Profile = ({ tvLogin = false }: { tvLogin?: boolean }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
@@ -79,7 +79,7 @@ const Profile = () => {
   const historyQuery = useQuery({
     queryKey: ["account-playback-history", user?.id],
     queryFn: fetchPlaybackHistory,
-    enabled: !!user,
+    enabled: !!user && !tvLogin,
     staleTime: 0,
   })
 
@@ -176,12 +176,12 @@ const Profile = () => {
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-xl font-extrabold tracking-tight">
-                {user?.displayName || (user ? `用户${user.phone.slice(-4)}` : "我的")}
+                {user?.displayName || (user ? `用户${user.phone.slice(-4)}` : tvLogin ? "扫码登录电视" : "我的")}
               </h1>
               <p className="mt-1 truncate text-xs text-white/40">
                 {user
                   ? `${user.phone} · 已与 TV 端同步`
-                  : "登录后可与 TV 端同步观看记录"}
+                  : tvLogin ? "先登录，再核对电视验证码" : "登录后可与 TV 端同步观看记录"}
               </p>
             </div>
             {user ? (
@@ -296,12 +296,12 @@ const Profile = () => {
                 ) : (
                   <UserPlus size={16} />
                 )}
-                {mode === "login" ? "登录并同步" : "创建账号"}
+                {mode === "login" ? (tvLogin ? "登录并继续" : "登录并同步") : "创建账号"}
               </button>
             </form>
           ) : null}
 
-          <div className="mt-8 space-y-3">
+          <div hidden={tvLogin} className="mt-8 space-y-3">
             <button
               onClick={() => navigate("/search")}
               className="group flex w-full items-center justify-between rounded-xl border border-white/5 bg-white/5 px-4 py-3.5 text-left transition-all duration-200 hover:bg-white/10 active:scale-[0.99]"
